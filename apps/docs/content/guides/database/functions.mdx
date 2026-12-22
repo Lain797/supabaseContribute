@@ -443,6 +443,8 @@ Prefer `security invoker`, which is also the default. When you use `security def
 
 With an empty search path, `search_path = ''`, name the schema for every relation in the function body, such as `from public.table`. An empty search path limits the damage when the function can reach a schema you don't want the calling user to reach.
 
+Postgres searches the caller's temporary tables first unless the path lists `pg_temp`, even when the path is empty. If the function body names a table without its schema, a caller can shadow that table with a temporary one. When you set a path that isn't empty, put `pg_temp` last, such as `search_path = public, pg_temp`. For more information, see [Writing `SECURITY DEFINER` Functions Safely](https://www.postgresql.org/docs/current/sql-createfunction.html#SQL-CREATEFUNCTION-SECURITY).
+
 <Admonition type="danger">
 
 A `security definer` function can return rows the caller isn't allowed to read. It runs with its creator's privileges. A function created in the Dashboard or by a migration is owned by `postgres`, which bypasses Row Level Security. Any role can call it by default, including `anon`, the role that serves requests carrying no user session.
